@@ -1,0 +1,33 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include what you expected instead. Screenshots help.
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link to the graph
+      description: Use “Copy link” in OpenGebra. The link contains all entries.
+      placeholder: https://arturict.github.io/opengebra/#s=…
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Type …
+        2. Drag …
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Firefox 145 on Ubuntu
+    validations:
+      required: true
