@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OpenGebra</title>
+    <meta
+      name="description"
+      content="Plot functions, drag points and share graphs. A lightweight, open-source maths tool that runs in your browser."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <svg hidden>
+      <symbol id="icon-close" viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15" /></symbol>
+      <symbol id="icon-plus" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12" /></symbol>
+      <symbol id="icon-minus" viewBox="0 0 20 20"><path d="M4 10h12" /></symbol>
+      <symbol id="icon-home" viewBox="0 0 20 20">
+        <path d="M10 2v4m0 8v4M2 10h4m8 0h4" /><circle cx="10" cy="10" r="4" />
+      </symbol>
+      <symbol id="icon-book" viewBox="0 0 20 20">
+        <path d="M10 5C8 3.5 5 3.5 3 4v11.5c2-.5 5-.5 7 1 2-1.5 5-1.5 7-1V4c-2-.5-5-.5-7 1Zm0 0v11.5" />
+      </symbol>
+      <symbol id="icon-link" viewBox="0 0 20 20">
+        <path d="m8 12 4-4M9 6l2-2a3.5 3.5 0 0 1 5 5l-2 2M11 14l-2 2a3.5 3.5 0 0 1-5-5l2-2" />
+      </symbol>
+      <symbol id="icon-image" viewBox="0 0 20 20">
+        <path d="M10 3v9m0 0 3.5-3.5M10 12 6.5 8.5M3.5 13v3.5h13V13" />
+      </symbol>
+      <symbol id="icon-theme" viewBox="0 0 20 20">
+        <circle cx="10" cy="10" r="6.5" /><path d="M10 3.5a6.5 6.5 0 0 1 0 13Z" fill="currentColor" />
+      </symbol>
+      <symbol id="icon-help" viewBox="0 0 20 20">
+        <path d="M7 7.5a3 3 0 1 1 4.5 2.600c-1 .6-1.5 1.100-1.5 2.400M10 15.800v.1" />
+      </symbol>
+    </svg>
+
+    <header class="toolbar">
+      <h1 class="wordmark">OpenGebra</h1>
+      <div class="actions">
+        <button type="button" id="examples" popovertarget="examples-menu" title="Examples">
+          <svg class="icon" aria-hidden="true"><use href="#icon-book" /></svg><span>Examples</span>
+        </button>
+        <button type="button" id="copy-link" title="Copy link">
+          <svg class="icon" aria-hidden="true"><use href="#icon-link" /></svg><span>Copy link</span>
+        </button>
+        <button type="button" id="save-png" title="Save image">
+          <svg class="icon" aria-hidden="true"><use href="#icon-image" /></svg><span>Save image</span>
+        </button>
+        <button type="button" id="help" title="Help">
+          <svg class="icon" aria-hidden="true"><use href="#icon-help" /></svg><span>Help</span>
+        </button>
+        <button type="button" id="theme" class="icon-button">
+          <svg class="icon" aria-hidden="true"><use href="#icon-theme" /></svg>
+        </button>
+      </div>
+    </header>
+    <div id="examples-menu" class="menu" popover></div>
+
+    <main class="workspace">
+      <section class="panel" aria-label="Algebra">
+        <ul id="entries" class="entries"></ul>
+        <form id="new-entry" class="entry new-entry" autocomplete="off">
+          <button type="submit" class="add-button" aria-label="Add entry" title="Add entry">
+            <svg class="icon" aria-hidden="true"><use href="#icon-plus" /></svg>
+          </button>
+          <input
+            id="new-entry-input"
+            class="entry-input"
+            type="text"
+            maxlength="500"
+            placeholder="y = x^2 or A = (1, 2)"
+            aria-label="New entry"
+            aria-describedby="new-entry-error"
+            autocapitalize="off"
+            enterkeyhint="done"
+            spellcheck="false"
+          />
+          <p id="new-entry-error" class="entry-detail" role="alert" hidden></p>
+        </form>
+        <p id="empty-hint" class="empty-hint" hidden>
+          Type a function, a point or a slider and press Enter. Help lists everything you can write.
+        </p>
+        <button type="button" id="clear" class="clear-button">Delete all entries</button>
+      </section>
+
+      <section class="graph-area" aria-label="Graph">
+        <canvas
+          id="graph"
+          tabindex="0"
+          role="application"
+          aria-label="Graph view. Arrow keys move, plus and minus zoom, 0 resets. To move a point, edit its entry."
+        ></canvas>
+        <output id="readout" class="readout" aria-live="off"></output>
+        <div class="zoom-controls" role="group" aria-label="View">
+          <button type="button" id="zoom-in" class="icon-button" aria-label="Zoom in" title="Zoom in">
+            <svg class="icon" aria-hidden="true"><use href="#icon-plus" /></svg>
+          </button>
+          <button type="button" id="zoom-out" class="icon-button" aria-label="Zoom out" title="Zoom out">
+            <svg class="icon" aria-hidden="true"><use href="#icon-minus" /></svg>
+          </button>
+          <button type="button" id="reset-view" class="icon-button" aria-label="Reset view" title="Reset view">
+            <svg class="icon" aria-hidden="true"><use href="#icon-home" /></svg>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status"></div>
+
+    <dialog id="help-dialog" class="help" aria-labelledby="help-title">
+      <form method="dialog" class="help-head">
+        <h2 id="help-title">What you can write</h2>
+        <button class="icon-button" aria-label="Close help">
+          <svg class="icon" aria-hidden="true"><use href="#icon-close" /></svg>
+        </button>
+      </form>
+      <dl class="syntax">
+        <div><dt><code>f(x) = sin(x) * x</code></dt><dd>A function you can reuse, as in <code>f(2)</code></dd></div>
+        <div><dt><code>y = x^2 - 3</code></dt><dd>A curve without a name</dd></div>
+        <div><dt><code>x = 2</code></dt><dd>A vertical line</dd></div>
+        <div><dt><code>A = (1, 2)</code></dt><dd>A point you can drag</dd></div>
+        <div><dt><code>a = slider(-5, 5, 0.1)</code></dt><dd>A slider from −5 to 5 in steps of 0.1</dd></div>
+        <div><dt><code>g(x) = a*x^2</code></dt><dd>A function that follows the slider</dd></div>
+        <div><dt><code>line(A, B)</code></dt><dd>The line through two points</dd></div>
+        <div><dt><code>segment(A, B)</code></dt><dd>The piece between two points</dd></div>
+        <div><dt><code>circle(A, 2)</code></dt><dd>A circle with radius 2</dd></div>
+        <div><dt><code>circle(A, B)</code></dt><dd>A circle around A through B</dd></div>
+        <div><dt><code>midpoint(A, B)</code></dt><dd>The point halfway between A and B</dd></div>
+        <div><dt><code>d = distance(A, B)</code></dt><dd>A distance you can calculate with</dd></div>
+      </dl>
+      <h3>Functions and constants</h3>
+      <p>
+        sin, cos, tan, asin, acos, atan, sinh, cosh, tanh, sqrt, cbrt, exp, ln, log, log2, abs, sign,
+        floor, ceil, round, mod, min, max, pi, tau, e. Angles are in radians.
+      </p>
+      <h3>Moving around</h3>
+      <p>
+        Drag the graph to move it, and scroll or pinch to zoom. With the keyboard, focus the graph and
+        use the arrow keys, + and −, and 0 to reset. The coloured dot next to an entry hides it.
+      </p>
+      <p>
+        OpenGebra is open source.
+        <a href="https://github.com/arturict/opengebra">See the code on GitHub</a>
+      </p>
+    </dialog>
+
+    <noscript>OpenGebra needs JavaScript to draw graphs.</noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

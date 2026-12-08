@@ -1,0 +1,546 @@
+/*
+ * Light theme: a squared exercise book with its red margin line.
+ * Dark theme: the same page on a blackboard, drawn in chalk.
+ */
+:root {
+  color-scheme: light dark;
+
+  --paper: light-dark(#fdfeff, #17322b);
+  --panel: light-dark(#f3f7fc, #122822);
+  --raised: light-dark(#ffffff, #1f4037);
+  --hover: light-dark(#e2eaf6, #28493f);
+  --grid-minor: light-dark(#e6eef8, #1e3c34);
+  --grid-major: light-dark(#c3d3ea, #32564b);
+  --rule: light-dark(#d3dfef, #284a40);
+  --ink: light-dark(#1b2340, #eef3e8);
+  --ink-soft: light-dark(#55607f, #afc2b7);
+  --margin: light-dark(#e8637a, #b8727c);
+  --accent: light-dark(#2447b8, #f6df88);
+  --error: light-dark(#b3213c, #ffb3bd);
+
+  --object-0: light-dark(#2447b8, #f6df88);
+  --object-1: light-dark(#c8324b, #f5a3b0);
+  --object-2: light-dark(#14784a, #93cdf5);
+  --object-3: light-dark(#b85a00, #f7b97c);
+  --object-4: light-dark(#7a3db8, #cdb3f4);
+  --object-5: light-dark(#007787, #7fe0da);
+  --object-6: light-dark(#b02a86, #b6e89a);
+  --object-7: light-dark(#6b5328, #eef3e8);
+
+  --gutter: 3rem;
+  --row: 2.75rem;
+
+  font-family: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  font-size: 100%;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--panel);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border-radius: 0.5rem;
+}
+
+.icon-button:hover {
+  background: var(--hover);
+}
+
+/* Toolbar */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.375rem 0.75rem 0.375rem 1rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.wordmark {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.actions {
+  display: flex;
+  gap: 0.125rem;
+}
+
+.actions button:not(.icon-button) {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  padding: 0 0.7rem;
+  border-radius: 0.5rem;
+}
+
+.actions button:hover {
+  background: var(--hover);
+}
+
+.menu {
+  position: fixed;
+  inset: auto;
+  width: 15rem;
+  margin: 0;
+  padding: 0.375rem;
+  color: var(--ink);
+  background: var(--raised);
+  border: 1px solid var(--grid-major);
+  border-radius: 0.625rem;
+  box-shadow: 0 0.5rem 1.5rem rgb(10 25 60 / 18%);
+}
+
+.menu button {
+  display: block;
+  width: 100%;
+  padding: 0.5rem 0.625rem;
+  text-align: left;
+  border-radius: 0.375rem;
+}
+
+.menu button:hover {
+  background: var(--hover);
+}
+
+/* Workspace */
+
+.workspace {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(19rem, 25rem) minmax(0, 1fr);
+}
+
+.panel {
+  position: relative;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-right: 1px solid var(--rule);
+  /* The margin line is a background, so it covers the full scroll height. */
+  background: linear-gradient(var(--margin), var(--margin)) var(--gutter) 0 / 1.5px 100% no-repeat
+    local;
+}
+
+.entries {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: var(--gutter) minmax(0, 1fr) var(--row);
+  align-items: center;
+  border-bottom: 1px solid var(--rule);
+}
+
+.entry:focus-within {
+  background: color-mix(in srgb, var(--hover) 55%, transparent);
+}
+
+.entry-input {
+  grid-column: 2;
+  width: 100%;
+  height: var(--row);
+  padding: 0 0.25rem 0 0.75rem;
+  font-size: 1.125rem;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+/* The highlighted row and the caret show the focus; the inset line confirms it. */
+.entry-input:focus-visible {
+  outline: none;
+  box-shadow: inset 0 -2px var(--accent);
+}
+
+.entry-input::placeholder {
+  color: var(--ink-soft);
+  opacity: 1;
+}
+
+.has-error .entry-input,
+.entry-input[aria-invalid='true'] {
+  text-decoration: underline wavy var(--error) 1px;
+  text-underline-offset: 0.3em;
+}
+
+.entry-detail {
+  grid-column: 2 / -1;
+  margin: -0.4rem 0 0;
+  padding: 0 0.75rem 0.5rem;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.has-error .entry-detail,
+.new-entry .entry-detail {
+  margin-top: 0.25rem;
+  color: var(--error);
+}
+
+.swatch,
+.add-button {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: var(--row);
+  padding: 0;
+}
+
+.swatch:focus-visible,
+.add-button:focus-visible,
+.entry-remove:focus-visible {
+  outline-offset: -4px;
+  border-radius: 0.5rem;
+}
+
+.swatch span {
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 2.5px solid var(--object);
+  border-radius: 50%;
+  background: var(--object);
+}
+
+.swatch:hover:enabled span {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--object) 25%, transparent);
+}
+
+.is-off .swatch span {
+  background: none;
+}
+
+.is-off .entry-input {
+  color: var(--ink-soft);
+}
+
+/* Numbers and sliders are not drawn, so there is nothing to hide. */
+.swatch.is-value span {
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 0;
+  background: var(--ink-soft);
+}
+
+.has-error .swatch span {
+  background: var(--error);
+}
+
+.entry-remove {
+  width: var(--row);
+  height: var(--row);
+  color: var(--ink-soft);
+}
+
+.add-button {
+  color: var(--accent);
+}
+
+.entry-slider {
+  grid-column: 2 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0 0.875rem 0.5rem 0.75rem;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+/* The slider value is already part of the entry text. */
+.entry-slider:not([hidden]) + .entry-detail {
+  display: none;
+}
+
+.entry-slider input {
+  flex: 1;
+  min-width: 0;
+  height: 1.75rem;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.empty-hint {
+  margin: 0;
+  padding: 0.875rem 1rem 0.5rem calc(var(--gutter) + 0.75rem);
+  color: var(--ink-soft);
+}
+
+.clear-button {
+  margin: 0.5rem 0 1rem calc(var(--gutter) + 0.375rem);
+  padding: 0.375rem;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+  border-radius: 0.375rem;
+}
+
+.clear-button:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.clear-button:disabled {
+  visibility: hidden;
+}
+
+/* Graph */
+
+.graph-area {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  background: var(--paper);
+}
+
+#graph {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#graph[data-cursor='pan'] {
+  cursor: grabbing;
+}
+
+#graph[data-cursor='point'] {
+  cursor: move;
+}
+
+#graph:focus-visible {
+  outline-offset: -3px;
+}
+
+.readout {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  padding: 0.25rem 0.625rem;
+  font-variant-numeric: tabular-nums;
+  background: var(--raised);
+  border: 1px solid var(--grid-major);
+  border-radius: 0.375rem;
+  pointer-events: none;
+}
+
+.readout:empty {
+  display: none;
+}
+
+.zoom-controls {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  background: var(--raised);
+  border: 1px solid var(--grid-major);
+  border-radius: 0.625rem;
+}
+
+/* Messages */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.25rem;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.5rem 1rem;
+  color: var(--panel);
+  background: var(--ink);
+  border-radius: 0.5rem;
+  transform: translateX(-50%);
+  visibility: hidden;
+}
+
+.toast.is-visible {
+  visibility: visible;
+}
+
+.toast button {
+  padding: 0.25rem 0.375rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  border-radius: 0.25rem;
+}
+
+.toast button:focus-visible {
+  outline-color: currentColor;
+}
+
+.help {
+  width: min(42rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 1.25rem 1.5rem 1.5rem;
+  color: var(--ink);
+  background: var(--raised);
+  border: 1px solid var(--grid-major);
+  border-radius: 0.75rem;
+}
+
+.help::backdrop {
+  background: rgb(10 20 35 / 45%);
+}
+
+.help-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.help h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  letter-spacing: -0.015em;
+}
+
+.help h3 {
+  margin: 1.25rem 0 0.25rem;
+  font-size: 1.0625rem;
+}
+
+.help p {
+  margin: 0 0 0.75rem;
+}
+
+.help a {
+  color: var(--accent);
+}
+
+.help code {
+  font: inherit;
+  color: var(--accent);
+}
+
+.syntax {
+  margin: 0.75rem 0 0;
+}
+
+.syntax div {
+  display: grid;
+  grid-template-columns: 13rem 1fr;
+  gap: 0.125rem 1rem;
+  padding: 0.375rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.syntax dd {
+  margin: 0;
+}
+
+/* Small screens: the graph stays visible above the entries. */
+
+@media (max-width: 48rem) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+
+  .graph-area {
+    order: -1;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .panel {
+    border-right: 0;
+  }
+
+  .actions button:not(.icon-button) {
+    width: 2.5rem;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .actions button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (max-width: 30rem) {
+  .syntax div {
+    grid-template-columns: 1fr;
+  }
+}
